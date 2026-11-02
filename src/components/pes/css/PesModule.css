@@ -130,6 +130,8 @@
 }
 
 .pes-tile__top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -219,6 +221,27 @@
     0 0 0 2px rgba(255, 255, 255, 0.98),
     0 0 0 4px #1677ff,
     0 4px 10px rgba(22, 119, 255, 0.35);
+}
+
+/* Резерв: лёгкая диагональная штриховка — не спорит с серым
+   (ремонт) и оранжевой рамкой приоритета. */
+.pes-tile--reserve::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.14) 0 4px,
+    rgba(0, 0, 0, 0.12) 4px 8px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pes-tile-tooltip__reserve {
+  font-weight: 700;
+  color: #096dd9;
 }
 
 .pes-tile-tooltip-overlay {

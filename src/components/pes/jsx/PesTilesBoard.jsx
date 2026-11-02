@@ -10,6 +10,7 @@ function PesTile({ item, selected, onToggle, selectable }) {
   const status = item?.effectiveStatus || "ready";
   const meta = STATUS_META[status] || STATUS_META.ready;
   const isPriority = Boolean(item?.prioritet);
+  const isReserve = Boolean(item?.rezerv);
   const focusedItem = usePesMapFocusStore((s) => s.focusedItem);
   const toggleFocus = usePesMapFocusStore((s) => s.toggleFocus);
   const isMapFocused =
@@ -19,6 +20,7 @@ function PesTile({ item, selected, onToggle, selectable }) {
     "pes-tile",
     `pes-tile--${status}`,
     isPriority ? "pes-tile--priority" : "",
+    isReserve ? "pes-tile--reserve" : "",
     selected ? "pes-tile--selected" : "",
     isMapFocused ? "pes-tile--map-focus" : "",
     selectable ? "" : "pes-tile--disabled",

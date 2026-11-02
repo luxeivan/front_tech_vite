@@ -256,7 +256,7 @@ export async function exportPesSnapshotToXlsx({ items, branchGroups = [] }) {
       item.branch || "",
       item.po || "",
       item.dispatcherPhone || "",
-      "", // Телефон машиниста: данных пока нет, столбец-заготовка.
+      item.driverPhone || "",
       statusCell(item),
       coordsCell(vehicle),
       destinationCell(item),

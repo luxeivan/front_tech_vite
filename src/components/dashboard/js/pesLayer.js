@@ -210,10 +210,11 @@ const extractVehiclePesNumber = (vehicle) => {
 };
 
 async function fetchPesModuleStatusMap(signal) {
-  const base = String(import.meta.env.VITE_URL_BACKEND || "").replace(
-    /\/$/,
-    "",
-  );
+  // Как в usePesModuleDataStore: сначала локальный SERVICES, иначе боевой URL.
+  const base = (
+    String(import.meta.env.VITE_URL_BACKEND_SERVICES || "").trim() ||
+    String(import.meta.env.VITE_URL_BACKEND || "").trim()
+  ).replace(/\/$/, "");
   if (!base) return new Map();
 
   const resp = await fetch(`${base}/services/pes/module/items`, { signal });
@@ -234,6 +235,7 @@ async function fetchPesModuleStatusMap(signal) {
       po: item?.po || "",
       powerKw: item?.powerKw,
       destination: item?.destination || null,
+      driverPhone: item?.driverPhone || "",
     });
   });
 
@@ -280,6 +282,7 @@ export const buildPesPopupHtml = ({
   po,
   powerKw,
   destination,
+  driverPhone,
   loading = false,
 }) => {
   const status = String(moduleStatus || "")
@@ -294,12 +297,13 @@ export const buildPesPopupHtml = ({
       ? `<br/>Объект подключения: ${escapeHtml(destinationLabel)}`
       : "";
   const loadingLine = loading ? "<br/>Загрузка данных ПЭС..." : "";
+  const driverLine = `<br/>Машинист: ${escapeHtml(driverPhone || "—")}`;
 
   return `<div><b>${escapeHtml(name || "ПЭС")}</b>
     <br/>Филиал: ${escapeHtml(branch || "—")}
     <br/>ПО: ${escapeHtml(po || "—")}
     <br/>Установленная мощность: ${escapeHtml(powerLabel)}
-    <br/>Текущий статус: ${escapeHtml(statusLabel(moduleStatus))}${destinationLine}${loadingLine}
+    <br/>Текущий статус: ${escapeHtml(statusLabel(moduleStatus))}${destinationLine}${driverLine}${loadingLine}
   </div>`;
 };
 
@@ -547,6 +551,7 @@ export const startPesPolling = ({
           modulePo: moduleInfo?.po || "",
           modulePowerKw: moduleInfo?.powerKw,
           moduleDestination: moduleInfo?.destination || null,
+          moduleDriverPhone: moduleInfo?.driverPhone || "",
         });
         feature.set(
           "_popupHtml",
@@ -557,6 +562,7 @@ export const startPesPolling = ({
             po: moduleInfo?.po || "",
             powerKw: moduleInfo?.powerKw,
             destination: moduleInfo?.destination || null,
+            driverPhone: moduleInfo?.driverPhone || "",
           }),
         );
 

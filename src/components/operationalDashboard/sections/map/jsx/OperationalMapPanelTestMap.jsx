@@ -1380,6 +1380,8 @@ export default function OperationalMapPanel({
         powerKw: moduleInfo?.powerKw ?? feature.get("modulePowerKw"),
         destination:
           moduleInfo?.destination || feature.get("moduleDestination") || null,
+        driverPhone:
+          moduleInfo?.driverPhone || feature.get("moduleDriverPhone") || "",
         loading,
       });
     };
@@ -1411,6 +1413,7 @@ export default function OperationalMapPanel({
             modulePo: moduleInfo.po || "",
             modulePowerKw: moduleInfo.powerKw,
             moduleDestination: moduleInfo.destination || null,
+            moduleDriverPhone: moduleInfo.driverPhone || "",
           });
           livePesLayer.changed();
         }

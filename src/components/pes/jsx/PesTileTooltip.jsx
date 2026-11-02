@@ -69,6 +69,9 @@ export default function PesTileTooltip({ item, meta }) {
       <div>
         <PhoneFilled /> Диспетчер: {item.dispatcherPhone || "—"}
       </div>
+      <div>
+        <PhoneFilled /> Машинист: {item.driverPhone || "—"}
+      </div>
     </div>
   );
 }
