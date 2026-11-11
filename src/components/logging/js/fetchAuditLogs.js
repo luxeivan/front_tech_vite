@@ -29,6 +29,7 @@ export async function fetchAuditEvents(params = {}, jwt = "") {
   if (params.tnValue) query.tnValue = String(params.tnValue).trim();
   if (params.branch) query.branch = String(params.branch).trim();
   if (params.po) query.po = String(params.po).trim();
+  if (params.groupBy) query.groupBy = String(params.groupBy).trim();
 
   const resp = await axios.get(`${SERVICES_URL}/services/audit/events`, {
     params: query,

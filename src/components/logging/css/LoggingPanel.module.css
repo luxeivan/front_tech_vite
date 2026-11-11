@@ -153,6 +153,83 @@
   min-height: 0;
 }
 
+/* ── Аварийные/Плановые: строка = ТН, столбец «Действия» ─────────────────── */
+.tnCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tnNumber {
+  font-weight: 700;
+  font-size: 14px;
+  color: #1575bc;
+}
+
+.tnGuid {
+  color: #64748b;
+  font-size: 11px;
+  font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+  word-break: break-all;
+  line-height: 1.25;
+}
+
+.tnActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 264px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tnActionItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.tnActionItem:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tnActionHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tnActionTime {
+  font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.tnActionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.tnActionDetail {
+  font-size: 12px;
+  color: #475569;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tnActionMeta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+
 .paginationWrap {
   margin-top: 10px;
 }

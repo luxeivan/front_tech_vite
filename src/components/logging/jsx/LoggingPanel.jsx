@@ -203,6 +203,88 @@ function isPesPage(page) {
   return page === "/pes";
 }
 
+// Время события в ячейке действия: ДД.ММ.ГГГГ, ЧЧ:ММ:СС (МСК).
+function formatActionTime(v) {
+  if (!v) return "";
+  try {
+    return new Date(v).toLocaleString("ru-RU", {
+      timeZone: "Europe/Moscow",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+  } catch {
+    return String(v);
+  }
+}
+
+// Служебные ключи details, которые не выводим в строке действия (есть свои колонки/заголовок).
+const TN_ACTION_SKIP_KEYS = new Set([
+  "ru",
+  "page",
+  "actor",
+  "number",
+  "guid",
+  "tn_status",
+  "status_from",
+  "status_to",
+  "changes",
+  "note",
+  "error",
+  "message",
+]);
+
+// Детали одного действия: переход статуса, диффы полей (было → стало), note/error.
+function tnActionDetail(eventRow) {
+  const d = parseDetailsJson(eventRow) || {};
+  const parts = [];
+  const from = String(d.status_from || "");
+  const to = String(d.status_to || "");
+  if (from && to && from !== to) parts.push(`Статус: ${from} → ${to}`);
+  else if (to && !from) parts.push(`Статус: ${to}`);
+  if (Array.isArray(d.changes) && d.changes.length) {
+    parts.push(
+      d.changes
+        .map((c) => `${c?.field ?? "?"}: ${c?.from ?? "—"} → ${c?.to ?? "—"}`)
+        .join("; ")
+    );
+  } else if (d.note) {
+    parts.push(String(d.note));
+  }
+  if (d.error) parts.push(`Ошибка: ${d.error}`);
+  if (!parts.length && d.message) parts.push(String(d.message));
+  if (!parts.length) {
+    const rest = Object.entries(d).filter(
+      ([k, v]) => !TN_ACTION_SKIP_KEYS.has(k) && v != null && v !== ""
+    );
+    if (rest.length) {
+      parts.push(
+        rest
+          .map(([k, v]) =>
+            typeof v === "object" ? `${k}: ${JSON.stringify(v)}` : `${k}: ${v}`
+          )
+          .join("; ")
+      );
+    }
+  }
+  return parts.join("\n");
+}
+
+// Статус ТН в группе — цветной тег по статусу из МОДУСа.
+function tnStatusTag(status) {
+  const s = String(status || "").trim();
+  const low = s.toLowerCase();
+  if (low === "открыта") return <Tag color="red">{s}</Tag>;
+  if (low === "закрыта" || low === "запитана") return <Tag color="green">{s}</Tag>;
+  if (low === "запланировано") return <Tag color="blue">{s}</Tag>;
+  if (low === "удалена") return <Tag>{s}</Tag>;
+  return <Tag>{s || "—"}</Tag>;
+}
+
 function parseDetailsJson(row) {
   const source = row?.details_json ?? row?.details;
   if (source == null) return null;
@@ -480,6 +562,45 @@ function exportPesTimelineToXlsx(timeline, unitsLookup) {
   XLSX.writeFile(wb, `pes-timeline-${ts}.xlsx`);
 }
 
+// Выгрузка сгруппированного журнала ТН: одна строка на ТН, действия — внутри ячейки.
+function exportTnGroupsToXlsx(groups) {
+  const COLS = [
+    { header: "ТН (№)", width: 10 },
+    { header: "GUID", width: 38 },
+    { header: "Последнее событие", width: 20 },
+    { header: "Статус ТН", width: 14 },
+    { header: "Действий", width: 10 },
+    { header: "Действия", width: 90 },
+  ];
+
+  const rows = groups.map((g) => {
+    const actions = Array.isArray(g.actions) ? g.actions : [];
+    const actionsText = actions
+      .map((a) => {
+        const title = parseDetailsJson(a)?.ru || a.action || "";
+        const detail = tnActionDetail(a);
+        return `${toReadableTime(a.created_at)} — ${title}${detail ? ` (${detail.replace(/\n/g, "; ")})` : ""}`;
+      })
+      .join("\n");
+    return [
+      g.number || "",
+      g.guid || String(g.tn_key || "").replace(/^[a-z]+:/i, ""),
+      toReadableTime(g.last_at),
+      g.status || "",
+      actions.length,
+      actionsText,
+    ];
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet([COLS.map((c) => c.header), ...rows]);
+  ws["!cols"] = COLS.map((c) => ({ wch: c.width }));
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "ТН журнал");
+  const ts = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `audit-tn-${ts}.xlsx`);
+}
+
 function buildRequestFilters(filters, pagination) {
   const [from, to] = Array.isArray(filters.period) ? filters.period : [];
   const shouldFilterTn = isTnPage(filters.page);
@@ -498,6 +619,8 @@ function buildRequestFilters(filters, pagination) {
     search: shouldFilterPes ? String(filters.pesNumber || "").trim() : "",
     branch: shouldFilterPes ? String(filters.pesBranch || "").trim() : "",
     po: shouldFilterPes ? String(filters.pesPo || "").trim() : "",
+    // Аварийные/Плановые — сервер группирует события по ТН (одна строка = ТН).
+    groupBy: shouldFilterTn ? "tn" : "",
   };
 }
 
@@ -788,6 +911,7 @@ export default function LoggingPanel() {
       }
 
       const isPes = isPesPage(filters.page);
+      const isTn = isTnPage(filters.page);
 
       if (isPes) {
         const timeline = buildPesTimeline(allData);
@@ -797,6 +921,9 @@ export default function LoggingPanel() {
         }
         const unitsLookup = await fetchPesUnitsLookup().catch(() => new Map());
         exportPesTimelineToXlsx(timeline, unitsLookup);
+      } else if (isTn) {
+        // allData — уже сгруппированы по ТН (groupBy=tn в buildRequestFilters).
+        exportTnGroupsToXlsx(allData);
       } else {
         const exportColumns = [
           { title: "Время", dataIndex: "created_at" },
@@ -850,6 +977,85 @@ export default function LoggingPanel() {
 
   const columns = useMemo(() => {
     const isPes = isPesPage(filters.page);
+    const isTn = isTnPage(filters.page);
+
+    // Аварийные/Плановые: одна строка = ТН (серверная группировка groupBy=tn).
+    if (isTn) {
+      return [
+        {
+          title: "Время",
+          dataIndex: "last_at",
+          key: "last_at",
+          width: columnSizes.time,
+          render: (v) => toReadableTime(v),
+        },
+        {
+          title: "ТН",
+          dataIndex: "tn_key",
+          key: "tn",
+          width: columnSizes.entity,
+          render: (_, row) => {
+            const fallback = String(row?.tn_key || "").replace(/^(guid|id|row):/i, "");
+            const sub = String(row?.guid || fallback || "");
+            return (
+              <div className={styles.tnCell}>
+                <div className={styles.tnNumber}>{row?.number || "—"}</div>
+                {sub ? <div className={styles.tnGuid}>{sub}</div> : null}
+              </div>
+            );
+          },
+        },
+        {
+          title: "Статус",
+          dataIndex: "status",
+          key: "status",
+          width: columnSizes.status,
+          render: (v) => tnStatusTag(v),
+        },
+        {
+          title: "Действия",
+          dataIndex: "actions",
+          key: "actions",
+          render: (_, row) => {
+            const actions = Array.isArray(row?.actions) ? row.actions : [];
+            if (!actions.length) return "—";
+            return (
+              <div className={styles.tnActions}>
+                {actions.map((a, idx) => {
+                  const detail = tnActionDetail(a);
+                  const user = isAutoSendRow(a) ? "Автоотправка" : a?.username || "";
+                  const showUser = user && user !== "МОДУС";
+                  return (
+                    <div
+                      key={String(a?.documentId || a?.id || idx)}
+                      className={styles.tnActionItem}
+                    >
+                      <div className={styles.tnActionHead}>
+                        <span className={styles.tnActionTime}>
+                          {formatActionTime(a?.created_at)}
+                        </span>
+                        <span className={styles.tnActionTitle}>
+                          {parseDetailsJson(a)?.ru || a?.action || "—"}
+                        </span>
+                        {String(a?.status_event || "").toLowerCase() === "error" ? (
+                          <Tag color="error">Ошибка</Tag>
+                        ) : null}
+                      </div>
+                      {detail ? (
+                        <div className={styles.tnActionDetail}>{detail}</div>
+                      ) : null}
+                      {showUser ? (
+                        <div className={styles.tnActionMeta}>{user}</div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          },
+        },
+      ];
+    }
 
     const pesValuesColumn = (title, key, field, width) => ({
       title,
@@ -1083,7 +1289,8 @@ export default function LoggingPanel() {
           <Table
             rowKey={(row) =>
               String(
-                row?.documentId ||
+                row?.tn_key ||
+                  row?.documentId ||
                   row?.id ||
                   `${row?.created_at || "na"}-${row?.username || "na"}-${row?.action || "na"}-${row?.entity_id || "na"}`
               )
@@ -1109,7 +1316,11 @@ export default function LoggingPanel() {
               onChange={(page, pageSize) =>
                 setPagination((prev) => ({ ...prev, page, pageSize }))
               }
-              showTotal={(total, range) => `${range[0]}-${range[1]} из ${total} записей`}
+              showTotal={(total, range) =>
+                isTnPage(filters.page)
+                  ? `${range[0]}-${range[1]} из ${total} ТН`
+                  : `${range[0]}-${range[1]} из ${total} записей`
+              }
             />
           </div>
         </div>
