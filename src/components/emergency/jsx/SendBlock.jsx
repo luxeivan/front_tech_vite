@@ -165,12 +165,6 @@ export default function SendBlock({
   };
 
   const runMesNewUpload = async () => {
-    const request = {
-      method: "POST",
-      url: `${SERVICES_URL}/services/mes/upload`,
-      body: mesPayload,
-    };
-
     try {
       setMesTestLoading(true);
       const jwt = localStorage.getItem("jwt");
@@ -223,7 +217,12 @@ export default function SendBlock({
       return makeResultEntry({
         channel: "Мосэнергосбыт",
         action: "send",
-        request,
+        // Показываем реальную строку реестра, ушедшую в СУВК (vl_registry из ответа бэка)
+        request: {
+          method: "POST",
+          url: `${SERVICES_URL}/services/mes/upload`,
+          body: resp?.vl_registry ?? mesPayload,
+        },
         response: resp,
         ok,
         summary: ok
@@ -257,7 +256,11 @@ export default function SendBlock({
       return makeResultEntry({
         channel: "Мосэнергосбыт",
         action: "send",
-        request,
+        request: {
+          method: "POST",
+          url: `${SERVICES_URL}/services/mes/upload`,
+          body: response?.vl_registry ?? mesPayload,
+        },
         response,
         ok: false,
         summary: formatErrorDetails(response) || response?.message || "Ответ без сообщения",
