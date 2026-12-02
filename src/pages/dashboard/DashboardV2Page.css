@@ -451,10 +451,6 @@
   justify-content: flex-start;
 }
 
-.pes-board--dashboard-v2 .pes-board-group--roomy .pes-branch__title {
-  font-size: 13px;
-}
-
 .pes-board--dashboard-v2 .pes-branch__title {
   margin-bottom: 3px;
   font-size: 12px;
