@@ -441,6 +441,17 @@
   justify-content: space-between;
 }
 
+/* Колонка после вывода Орехово-Зуевского филиала: рамки Павлово-Посадского
+   и Раменского растягиваются на освободившуюся высоту, отступы чуть больше. */
+.pes-board--dashboard-v2 .pes-board-group--roomy .pes-branch {
+  flex: 1 1 auto;
+  padding: 10px 8px 9px;
+}
+
+.pes-board--dashboard-v2 .pes-board-group--roomy .pes-branch__title {
+  font-size: 13px;
+}
+
 .pes-board--dashboard-v2 .pes-branch__title {
   margin-bottom: 3px;
   font-size: 12px;

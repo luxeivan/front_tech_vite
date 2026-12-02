@@ -178,7 +178,10 @@ export default function PesTilesBoard({
         className={["pes-board", "pes-board--grouped", className].filter(Boolean).join(" ")}
       >
         {groups.map((group) => (
-          <section key={group.title} className="pes-board-group">
+          <section
+            key={group.title}
+            className={["pes-board-group", group.mod].filter(Boolean).join(" ")}
+          >
             {showGroupTitles && <div className="pes-board-group__title">{group.title}</div>}
             {group.branches.map((branch) => (
               <BranchCard
