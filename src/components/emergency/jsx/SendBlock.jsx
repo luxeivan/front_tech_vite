@@ -467,6 +467,13 @@ export default function SendBlock({
         showAlert("error", "Мосэнергосбыт: нет данных для отправки");
         return;
       }
+      if (toMes && !mesPayload?.FIAS_LIST) {
+        showAlert(
+          "error",
+          "Мосэнергосбыт: в ТН нет ФИАС-адресов (FIAS_LIST) — отправка невозможна"
+        );
+        return;
+      }
       setSending(true);
       setNotice(null);
       const results = [];

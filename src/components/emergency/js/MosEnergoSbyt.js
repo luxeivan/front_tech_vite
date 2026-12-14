@@ -13,14 +13,22 @@ function clean(v) {
   return String(v);
 }
 
-function splitFirst(v) {
+// Все ФИАС-коды из одного из источников ТН (строка через «;»/«,» или массив).
+function splitAll(v) {
+  if (Array.isArray(v)) {
+    return Array.from(
+      new Set(v.map((s) => String(s || "").trim()).filter(Boolean))
+    );
+  }
   const val = clean(v);
-  if (!val) return null;
-  return (
-    val
-      .split(/[;,]/)
-      .map((s) => s.trim())
-      .filter(Boolean)[0] || null
+  if (!val) return [];
+  return Array.from(
+    new Set(
+      val
+        .split(/[;,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
   );
 }
 
@@ -94,12 +102,12 @@ export function buildMosEnergoSbytPayload(tn) {
 
   const NumberField = clean(raw.HOUSE_LIST) ?? clean(obj.HOUSE_LIST) ?? null;
 
-  // Важно: один из этих трёх нужен (бэк берёт fias || Guid2 || FIAS_LIST)
-  const Guid2 =
-    splitFirst(raw.FIAS_LIST) ??
-    splitFirst(obj.FIAS_LIST) ??
-    splitFirst(obj.house_fias_list) ??
-    null;
+  // Все ФИАСы ТН: бэк собирает по строке реестра на каждый код из FIAS_LIST.
+  // Guid2 — первый код (обратная совместимость).
+  const fiasList = splitAll(
+    raw.FIAS_LIST ?? obj.FIAS_LIST ?? obj.house_fias_list ?? null
+  );
+  const Guid2 = fiasList[0] || null;
 
   const out = {};
   const externalId = clean(raw.VIOLATION_GUID_STR) ?? clean(obj.guid) ?? null;
@@ -126,6 +134,7 @@ export function buildMosEnergoSbytPayload(tn) {
   if (num_pes != null) out.num_pes = num_pes;
   if (condition != null) out.condition = condition;
   if (NumberField != null) out.Number = NumberField;
+  if (fiasList.length) out.FIAS_LIST = fiasList.join("; ");
   if (Guid2 != null) out.Guid2 = Guid2;
 
   return out;
