@@ -141,6 +141,30 @@ export function buildMosEnergoSbytPayload(tn) {
 }
 
 
+// ═══ ВРЕМЕНКА ДЛЯ ТЕСТОВ (удалить после проверки) ═══════════════════════════
+// Автоскачивание JSON, ушедшего в Мосэнергосбыт, при отправке из модалки.
+// Удалить: этот блок + один вызов downloadSentMesJson в SendBlock.jsx.
+export function downloadSentMesJson(data, tnNumber) {
+  try {
+    const stamp = dayjs().format("YYYYMM-DD_HHmmss");
+    const num = String(tnNumber || "TN").replace(/[^\w.-]+/g, "_");
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mes_sent_${num}_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.warn("[МосЭнергоСбыт] не удалось скачать JSON:", e);
+  }
+}
+// ═══ КОНЕЦ ВРЕМЕНКИ ═══════════════════════════════════════════════════════
+
 export async function sendToMes(url, data, jwt, extraHeaders = {}) {
   const headers = {
     "Content-Type": "application/json",

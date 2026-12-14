@@ -17,6 +17,7 @@ import { buildEddsPayload, sendToEdds } from "../js/Edds";
 import { buildEddsNewPayload, fetchEddsNewMappings, resolveAccidentLocation, sendToEddsNew } from "../js/EddsNew";
 import {
   buildMosEnergoSbytPayload,
+  downloadSentMesJson,
   sendToMes,
 } from "../js/MosEnergoSbyt";
 import useAuth from "../../../stores/useAuth";
@@ -178,6 +179,16 @@ export default function SendBlock({
       );
       // console.log("[Мосэнергосбыт] response:", resp);
       const ok = Boolean(resp?.ok);
+
+      // ═══ ВРЕМЕНКА ДЛЯ ТЕСТОВ (удалить после проверки) ═══
+      // Скачиваем JSON, который реально ушёл в СУВК (vl_registry из ответа).
+      if (ok) {
+        downloadSentMesJson(
+          resp?.vl_registry ?? mesPayload,
+          mesPayload?.F81_010_NUMBER
+        );
+      }
+      // ═══ КОНЕЦ ВРЕМЕНКИ ═══
 
       if (ok) {
         try {
