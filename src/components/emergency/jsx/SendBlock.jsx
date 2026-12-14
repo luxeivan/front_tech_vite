@@ -652,7 +652,7 @@ export default function SendBlock({
             ЕДДС
           </Checkbox>
 
-          {isUnplannedMode && canUseEddsNewSend && (
+          {/* {isUnplannedMode && canUseEddsNewSend && (
             <Checkbox
               checked={eddsNewSelected}
               disabled={readOnly}
@@ -660,7 +660,7 @@ export default function SendBlock({
             >
               ЕДДС new
             </Checkbox>
-          )}
+          )} */}
 
           {canUseMesSend && (
             <Checkbox
@@ -708,11 +708,11 @@ export default function SendBlock({
         )}
       </Flex>
 
-      <Typography.Paragraph type="secondary" style={{ marginTop: 6 }}>
+      {/* <Typography.Paragraph type="secondary" style={{ marginTop: 6 }}>
         {readOnly
           ? "Для плановых отключений ручная отправка временно скрыта. Каналы показаны как уже отмеченные для демонстрации."
           : "После успешной отправки чекбокс блокируется. Проверяйте данные перед отправкой."}
-      </Typography.Paragraph>
+      </Typography.Paragraph> */}
 
       {extraChannelsHint ? (
         <Typography.Paragraph type="secondary" style={{ marginTop: -8, marginBottom: 0 }}>
