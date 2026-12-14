@@ -80,6 +80,10 @@ export function buildMosEnergoSbytPayload(tn) {
   const datetime_team_action = toDate(raw.CREATE_DATETIME, true) || null;
   const tnNumber = clean(raw.F81_010_NUMBER) ?? clean(obj.number) ?? null;
   const reasonOper = clean(raw.REASON_OPER) ?? null;
+  // Причина аварии для NM_REASON — из DAMAGE_DESCRIPTION; дефолт «Электропробой»
+  // применяет бэк (services/damageReason.js), здесь только пробрасываем значение.
+  const damageReason =
+    clean(raw.DAMAGE_DESCRIPTION) ?? clean(obj.DAMAGE_DESCRIPTION) ?? null;
 
   const num_teams = clean(raw.BRIGADECOUNT) ?? null;
   const num_employee = clean(raw.EMPLOYEECOUNT) ?? null;
@@ -103,6 +107,7 @@ export function buildMosEnergoSbytPayload(tn) {
   if (baseType != null) out.base_type = baseType;
   if (tnNumber != null) out.F81_010_NUMBER = tnNumber;
   if (reasonOper != null) out.REASON_OPER = reasonOper;
+  if (damageReason != null) out.DAMAGE_DESCRIPTION = damageReason;
   if (Name != null) out.Name = Name;
   if (date_off != null) out.date_off = date_off;
   if (date_on_plan != null) out.date_on_plan = date_on_plan;

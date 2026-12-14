@@ -145,7 +145,12 @@ export function buildEddsPayload(tn) {
   // 🔒 Требование Заказчика: всегда отправлять фиксированные значения
   const fioWork = "Оперативный дежурный САЦ";
   const fioPhone = "+74957803976";
-  const shutdownReason = "Электропробой КЛ";
+  // Причина аварии — из нового поля DAMAGE_DESCRIPTION (диспетчеры);
+  // пусто / «null» → «Электропробой» (ТЗ 14.12.2026)
+  const damageReason = [raw.DAMAGE_DESCRIPTION, obj.DAMAGE_DESCRIPTION]
+    .map((v) => (v == null ? "" : String(v).trim()))
+    .find((v) => v && v.toLowerCase() !== "null");
+  const shutdownReason = damageReason || "Электропробой";
   // const descriptionSrc = raw.REASON_OPER ?? obj.REASON_OPER ?? raw.reason_oper ?? obj.reason_oper ?? null;
   // const description = clean(descriptionSrc);
 
