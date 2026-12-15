@@ -208,7 +208,12 @@ function DashboardV2TodayDuration({ rows7d = [] }) {
 
     const isDeletedRow = (row) => {
       const status = String(pick(row, "STATUS_NAME") ?? row?.STATUS_NAME ?? "").toLowerCase();
-      return status.includes("удален") || status.includes("delete");
+      const deletedAt = pick(row, "deletedAt") ?? row?.deletedAt ?? null;
+      return (
+        status.includes("удален") ||
+        status.includes("delete") ||
+        (deletedAt && sameWorkday(deletedAt))
+      );
     };
     const isClosedRow = (row) => {
       if (isOpenTN(row) || isDeletedRow(row)) return false;
@@ -240,17 +245,23 @@ function DashboardV2TodayDuration({ rows7d = [] }) {
       total: 0,
     };
 
+    // Как в buildDailyStats (график «Динамика ТН»): в сутки попадают только
+    // открытые ТН и ТН, закрытые в эти же сутки; остальные (закрытые в другой
+    // день) в счёт не входят — иначе бублик и график расходятся.
     source
       .filter((row) => sameWorkday(startDate(row)) && !isDeletedRow(row))
       .forEach((row) => {
+        const open = isOpenTN(row);
+        if (!open && !isClosedRow(row)) return;
         result.total += 1;
-        if (!isClosedRow(row)) {
+        if (open) {
           result.open += 1;
           return;
         }
         const hours = durationHoursOf(row);
-        if (hours == null) return;
-        if (hours > 4) result.red += 1;
+        // Не удалось посчитать длительность — считаем как «более 4 ч»,
+        // чтобы итог бублика совпал с total графика (сумма корзин).
+        if (hours == null || hours > 4) result.red += 1;
         else if (hours > 2) result.orange += 1;
         else result.green += 1;
       });
@@ -631,7 +642,7 @@ export default function DashboardV2Page() {
           </Card>
           <DashboardV2TodayDuration rows7d={rows7d} />
           <div className="dashboard-v2-dynamics">
-            <Dinamica7Days />
+            <Dinamica7Days rows7d={rows7d} loading={loading} error={error} />
           </div>
         </aside>
       </section>
