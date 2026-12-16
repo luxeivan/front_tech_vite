@@ -380,7 +380,27 @@ export default function DashboardV2Page() {
     try {
       const es = new EventSource(`${URL}/services/event`);
       esRef.current = es;
-      es.onmessage = () => setTimeout(loadDashboardData, 350);
+
+      // ФИКС 16.12.2026 (старый код закомментирован ниже для отката):
+      // раньше каждое SSE-сообщение планировало новый setTimeout(loadDashboardData, 350)
+      // без сброса предыдущего — при потоке событий (импорт ТН) накапливались параллельные
+      // полные рефреши дашборда (3 запроса × десятки страниц) и Strapi проседал → Network Error.
+      // Теперь: максимум один полный рефреш раз в 15с, первое событие из паузы — сразу.
+      // СТАРЫЙ КОД (для отката):
+      // es.onmessage = () => setTimeout(loadDashboardData, 350);
+      const RELOAD_MIN_INTERVAL_MS = 15000;
+      let reloadTimer = null;
+      let lastReloadAt = 0;
+      es.onmessage = () => {
+        if (reloadTimer) return;
+        const wait = Math.max(0, lastReloadAt + RELOAD_MIN_INTERVAL_MS - Date.now());
+        reloadTimer = setTimeout(() => {
+          reloadTimer = null;
+          lastReloadAt = Date.now();
+          loadDashboardData();
+        }, wait);
+      };
+
       es.onerror = () => {
         es.close();
         esRef.current = null;
@@ -389,6 +409,7 @@ export default function DashboardV2Page() {
       return () => {
         es.close();
         esRef.current = null;
+        if (reloadTimer) clearTimeout(reloadTimer);
       };
     } catch {
       return undefined;
