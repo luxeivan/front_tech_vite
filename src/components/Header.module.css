@@ -21,6 +21,19 @@
   background: linear-gradient(90deg, rgba(0, 97, 170, 0.45), rgba(243, 112, 33, 0.45));
 }
 
+/* ВРЕМЕННО: новогодняя гирлянда (после праздника удалить) */
+/* .header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  background: url("/christmas_garland.svg") repeat-x;
+  pointer-events: none;
+  z-index: 10;
+} */
+
 .leftSide {
   min-width: 0;
   flex: 1 1 640px;

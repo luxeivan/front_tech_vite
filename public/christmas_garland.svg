@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="30" viewBox="0 0 320 30" aria-hidden="true">
+  <title>Новогодняя гирлянда</title>
+  <style>
+    .light {
+      animation: shimmer 3.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes shimmer {
+      0%, 100% { opacity: .45; transform: scale(.92); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .light { animation: none; }
+    }
+  </style>
+  <path d="M0 3 Q80 19 160 3 Q240 19 320 3" fill="none" stroke="#718493" stroke-opacity=".85" stroke-width="1.25" stroke-linecap="round"/>
+  <g transform="translate(20 6.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:0.00s">
+      <circle cy="8" r="9" fill="#FFC66D" opacity=".16"/>
+      <circle cy="8" r="6" fill="#FFC66D" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(60 10.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-0.45s">
+      <circle cy="8" r="9" fill="#83CDF5" opacity=".16"/>
+      <circle cy="8" r="6" fill="#83CDF5" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(100 10.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-0.90s">
+      <circle cy="8" r="9" fill="#83DEB0" opacity=".16"/>
+      <circle cy="8" r="6" fill="#83DEB0" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(140 6.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-1.35s">
+      <circle cy="8" r="9" fill="#FF8F94" opacity=".16"/>
+      <circle cy="8" r="6" fill="#FF8F94" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(180 6.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-1.80s">
+      <circle cy="8" r="9" fill="#FFD58B" opacity=".16"/>
+      <circle cy="8" r="6" fill="#FFD58B" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(220 10.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-2.25s">
+      <circle cy="8" r="9" fill="#83CDF5" opacity=".16"/>
+      <circle cy="8" r="6" fill="#83CDF5" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(260 10.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-2.70s">
+      <circle cy="8" r="9" fill="#83DEB0" opacity=".16"/>
+      <circle cy="8" r="6" fill="#83DEB0" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+  <g transform="translate(300 6.50)">
+    <path d="M0 0v3" stroke="#718493" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="-2.9" y="2" width="5.8" height="3.4" rx=".8" fill="#627582"/>
+    <g class="light" style="animation-delay:-3.15s">
+      <circle cy="8" r="9" fill="#FF9CA0" opacity=".16"/>
+      <circle cy="8" r="6" fill="#FF9CA0" stroke="#526571" stroke-opacity=".25" stroke-width=".65"/>
+      <circle cx="-1.8" cy="6.1" r="1.7" fill="#fff" opacity=".82"/>
+    </g>
+  </g>
+</svg>
