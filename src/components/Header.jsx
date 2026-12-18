@@ -6,6 +6,7 @@ import useAuth from "../stores/useAuth";
 import { logAuditEvent } from "../utils/auditLogger";
 import { hasFeatureAccess } from "../config/viewRoleAccess";
 import logo from "../img/logoBlue.svg";
+import holidayEnergetik from "../img/holiday-energetik.svg";
 import styles from "./Header.module.css";
 
 export default function Header() {
@@ -108,6 +109,15 @@ export default function Header() {
 
       {isAuth ? (
         <Flex align="center" gap={10} className={styles.rightSide}>
+          {/* Временный баннер к 21.12.2026 (День энергетика) — после праздника удалить */}
+          {/* <span className={styles.holidayBannerSlot}>
+            <Image
+              src={holidayEnergetik}
+              preview={false}
+              alt="С Днём энергетика!"
+              className={styles.holidayBanner}
+            />
+          </span> */}
           <span className={styles.userName}>{displayName}</span>
           <Button
             type="primary"

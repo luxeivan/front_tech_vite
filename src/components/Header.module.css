@@ -48,6 +48,20 @@
   min-width: 0;
 }
 
+.holidayBanner,
+.holidayBanner :global(img) {
+  display: block;
+  width: auto !important;
+  height: 40px !important;
+}
+
+/* Баннер только на широких экранах: на ~1440 меню не помещается в одну строку */
+@media (max-width: 1599px) {
+  .holidayBannerSlot {
+    display: none;
+  }
+}
+
 .userName {
   max-width: 260px;
   overflow: hidden;
@@ -91,6 +105,11 @@
 
   .rightSide {
     gap: 18px !important;
+  }
+
+  .holidayBanner,
+  .holidayBanner :global(img) {
+    height: 76px !important;
   }
 
   .userName {
