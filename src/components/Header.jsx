@@ -117,8 +117,8 @@ export default function Header() {
               alt="С Днём энергетика!"
               className={styles.holidayBanner}
             />
-          </span>
-          <span className={styles.userName}>{displayName}</span> */}
+          </span> */}
+          <span className={styles.userName}>{displayName}</span>
           <Button
             type="primary"
             danger
