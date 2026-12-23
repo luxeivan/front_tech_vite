@@ -22,7 +22,7 @@
 }
 
 /* ВРЕМЕННО: новогодняя гирлянда (после праздника удалить) */
-/* .header::before {
+.header::before {
   content: "";
   position: absolute;
   top: 0;
@@ -32,7 +32,7 @@
   background: url("/christmas_garland.svg") repeat-x;
   pointer-events: none;
   z-index: 10;
-} */
+}
 
 .leftSide {
   min-width: 0;

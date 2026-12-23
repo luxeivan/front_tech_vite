@@ -110,7 +110,7 @@ export default function Header() {
       {isAuth ? (
         <Flex align="center" gap={10} className={styles.rightSide}>
           {/* Временный баннер к 21.12.2026 (День энергетика) — после праздника удалить */}
-          <span className={styles.holidayBannerSlot}>
+          {/* <span className={styles.holidayBannerSlot}>
             <Image
               src={holidayEnergetik}
               preview={false}
@@ -118,7 +118,7 @@ export default function Header() {
               className={styles.holidayBanner}
             />
           </span>
-          <span className={styles.userName}>{displayName}</span>
+          <span className={styles.userName}>{displayName}</span> */}
           <Button
             type="primary"
             danger
